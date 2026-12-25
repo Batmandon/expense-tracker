@@ -1,5 +1,5 @@
 import { useContext } from "react"
-import { Pencil, Plus, Trash2, X } from "lucide-react"
+import { ChevronDown, Minus, Pencil, Plus, Trash2, X } from "lucide-react"
 import { TransactionContext } from "../TransactionContext.jsx"
 import { Button } from "@/components/ui/button"
 import {
@@ -27,6 +27,12 @@ function TransactionForm() {
   } = useContext(TransactionContext)
 
   const isEditing = editingId !== null
+
+  const adjustAmount = (delta) => {
+    const current = Number(amount) || 0
+    const next = Math.max(0, current + delta)
+    setAmount(String(next))
+  }
 
   return (
     <Card>
@@ -60,29 +66,57 @@ function TransactionForm() {
               <label htmlFor="tx-amount" className="text-sm font-medium">
                 Amount (₹)
               </label>
-              <input
-                id="tx-amount"
-                type="number"
-                placeholder="0.00"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className={inputClassName}
-              />
+              <div className="flex h-10 w-full items-center overflow-hidden rounded-lg border border-input bg-background transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+                <button
+                  type="button"
+                  onClick={() => adjustAmount(-1)}
+                  aria-label="Decrease amount"
+                  className="flex h-full w-10 shrink-0 items-center justify-center border-r border-input text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Minus size={15} />
+                </button>
+                <input
+                  id="tx-amount"
+                  type="number"
+                  placeholder="0.00"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  className="h-full w-full bg-transparent px-3 text-center text-sm text-foreground placeholder:text-muted-foreground outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => adjustAmount(1)}
+                  aria-label="Increase amount"
+                  className="flex h-full w-10 shrink-0 items-center justify-center border-l border-input text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="tx-type" className="text-sm font-medium">
                 Type
               </label>
-              <select
-                id="tx-type"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
-                className={inputClassName}
-              >
-                <option value="expense">Expense</option>
-                <option value="income">Income</option>
-              </select>
+              <div className="relative">
+                <select
+                  id="tx-type"
+                  value={type}
+                  onChange={(e) => setType(e.target.value)}
+                  className={`${inputClassName} cursor-pointer appearance-none pr-10`}
+                >
+                  <option value="expense" className="bg-background text-foreground">
+                    Expense
+                  </option>
+                  <option value="income" className="bg-background text-foreground">
+                    Income
+                  </option>
+                </select>
+                <ChevronDown
+                  size={16}
+                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground"
+                />
+              </div>
             </div>
           </div>
 
