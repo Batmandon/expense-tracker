@@ -1,5 +1,5 @@
-import { useContext } from "react"
-import { ChevronDown, Minus, Pencil, Plus, Trash2, X } from "lucide-react"
+import { useContext, useState } from "react"
+import { AlertCircle, ChevronDown, Minus, Pencil, Plus, Trash2, X } from "lucide-react"
 import { TransactionContext } from "../TransactionContext.jsx"
 import { Button } from "@/components/ui/button"
 import {
@@ -22,6 +22,8 @@ function TransactionForm() {
     setAmount,
     type,
     setType,
+    formError,
+    setFormError,
     addTransaction,
     resetForm,
   } = useContext(TransactionContext)
@@ -32,6 +34,7 @@ function TransactionForm() {
     const current = Number(amount) || 0
     const next = Math.max(0, current + delta)
     setAmount(String(next))
+    if (formError) setFormError("")
   }
 
   return (
@@ -56,7 +59,10 @@ function TransactionForm() {
               type="text"
               placeholder="e.g. Groceries, Salary, Rent"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value)
+                if (formError) setFormError("")
+              }}
               className={inputClassName}
             />
           </div>
@@ -80,7 +86,10 @@ function TransactionForm() {
                   type="number"
                   placeholder="0.00"
                   value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  onChange={(e) => {
+                    setAmount(e.target.value)
+                    if (formError) setFormError("")
+                  }}
                   className="h-full w-full bg-transparent px-3 text-center text-sm text-foreground placeholder:text-muted-foreground outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
                 <button
@@ -120,6 +129,16 @@ function TransactionForm() {
             </div>
           </div>
 
+          {formError && (
+            <div
+              role="alert"
+              className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            >
+              <AlertCircle size={16} className="shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
+
           <div className="flex gap-2 pt-1">
             <Button type="submit" size="lg" className="flex-1">
               {!isEditing && <Plus />}
@@ -154,6 +173,14 @@ function TransactionList() {
   } = useContext(TransactionContext)
 
   const orderedTransactions = [...transactions].reverse()
+  const [deleteTarget, setDeleteTarget] = useState(null)
+
+  const handleConfirmDelete = () => {
+    if (deleteTarget) {
+      deleteTransaction(deleteTarget.id)
+      setDeleteTarget(null)
+    }
+  }
 
   return (
     <div className="space-y-3">
@@ -229,7 +256,7 @@ function TransactionList() {
                         size="icon-sm"
                         title="Delete transaction"
                         aria-label="Delete transaction"
-                        onClick={() => deleteTransaction(transaction.id)}
+                        onClick={() => setDeleteTarget(transaction)}
                       >
                         <Trash2 />
                       </Button>
@@ -239,6 +266,47 @@ function TransactionList() {
               </Card>
             )
           })}
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <Card
+            className="w-full max-w-sm shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <CardHeader>
+              <CardTitle>Delete Transaction?</CardTitle>
+              <CardDescription>
+                Are you sure you want to delete{" "}
+                <span className="font-medium text-foreground">
+                  {deleteTarget.title}
+                </span>{" "}
+                (₹{deleteTarget.amount.toFixed(2)})? This action cannot be undone.
+              </CardDescription>
+            </CardHeader>
+
+            <CardContent className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setDeleteTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={handleConfirmDelete}
+              >
+                <Trash2 />
+                Delete
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

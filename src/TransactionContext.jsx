@@ -20,6 +20,7 @@ export function TransactionProvider({ children }) {
   const [title, setTitle] = useState("")
   const [amount, setAmount] = useState("")
   const [type, setType] = useState("expense")
+  const [formError, setFormError] = useState("")
 
   const income = transactions
     .filter(transaction => transaction.type === "income")
@@ -34,11 +35,28 @@ export function TransactionProvider({ children }) {
     setTitle("")
     setAmount("")
     setType("expense")
+    setFormError("")
   }
 
   function addTransaction(e) {
     e.preventDefault()
-    if (!title.trim() || Number(amount) <= 0) return
+    const hasTitle = Boolean(title.trim())
+    const hasValidAmount = amount !== "" && Number(amount) > 0
+
+    if (!hasTitle && !hasValidAmount) {
+      setFormError("Please enter a title and an amount greater than 0.")
+      return
+    }
+    if (!hasTitle) {
+      setFormError("Please enter a transaction title.")
+      return
+    }
+    if (!hasValidAmount) {
+      setFormError("Please enter an amount greater than 0.")
+      return
+    }
+
+    setFormError("")
 
     if (editingId !== null) {
       setTransactions(prev => prev.map(transaction =>
@@ -64,6 +82,7 @@ export function TransactionProvider({ children }) {
     setTitle(transaction.title)
     setAmount(transaction.amount.toString())
     setType(transaction.type)
+    setFormError("")
   }
 
   function deleteTransaction(id) {
@@ -84,6 +103,8 @@ export function TransactionProvider({ children }) {
         setAmount,
         type,
         setType,
+        formError,
+        setFormError,
         income,
         expenses,
         addTransaction,
