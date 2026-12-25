@@ -215,10 +215,7 @@ function Transactions() {
   return (
     <div className="space-y-6 p-6">
       <div>
-        <h1
-          className="text-3xl font-bold tracking-tight"
-          style={{ fontFamily: "'Poppins', sans-serif" }}
-        >
+        <h1 className="text-3xl font-bold tracking-tight">
           Transactions
         </h1>
         <p className="text-muted-foreground">
