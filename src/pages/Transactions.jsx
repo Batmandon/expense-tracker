@@ -1,5 +1,17 @@
 import { useContext } from "react"
+import { Pencil, Plus, Trash2, X } from "lucide-react"
 import { TransactionContext } from "../TransactionContext.jsx"
+import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+
+const inputClassName =
+  "h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 
 function TransactionForm() {
   const {
@@ -11,33 +23,90 @@ function TransactionForm() {
     type,
     setType,
     addTransaction,
+    resetForm,
   } = useContext(TransactionContext)
 
+  const isEditing = editingId !== null
+
   return (
-    <form onSubmit={addTransaction}>
-      <input
-        type="text"
-        placeholder="Enter title"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
+    <Card>
+      <CardHeader>
+        <CardTitle>{isEditing ? "Edit Transaction" : "Add Transaction"}</CardTitle>
+        <CardDescription>
+          {isEditing
+            ? "Update the details below and save your changes."
+            : "Record a new income or expense entry."}
+        </CardDescription>
+      </CardHeader>
 
-      <input
-        type="number"
-        placeholder="Enter amount"
-        value={amount}
-        onChange={(e) => setAmount(e.target.value)}
-      />
+      <CardContent>
+        <form onSubmit={addTransaction} className="space-y-4">
+          <div className="space-y-1.5">
+            <label htmlFor="tx-title" className="text-sm font-medium">
+              Title
+            </label>
+            <input
+              id="tx-title"
+              type="text"
+              placeholder="e.g. Groceries, Salary, Rent"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className={inputClassName}
+            />
+          </div>
 
-      <select value={type} onChange={(e) => setType(e.target.value)}>
-        <option value="expense">Expense</option>
-        <option value="income">Income</option>
-      </select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="tx-amount" className="text-sm font-medium">
+                Amount (₹)
+              </label>
+              <input
+                id="tx-amount"
+                type="number"
+                placeholder="0.00"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className={inputClassName}
+              />
+            </div>
 
-      <button type="submit">
-        {editingId !== null ? "Update Transaction" : "Add Transaction"}
-      </button>
-    </form>
+            <div className="space-y-1.5">
+              <label htmlFor="tx-type" className="text-sm font-medium">
+                Type
+              </label>
+              <select
+                id="tx-type"
+                value={type}
+                onChange={(e) => setType(e.target.value)}
+                className={inputClassName}
+              >
+                <option value="expense">Expense</option>
+                <option value="income">Income</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex gap-2 pt-1">
+            <Button type="submit" size="lg" className="flex-1">
+              {!isEditing && <Plus />}
+              {isEditing ? "Update Transaction" : "Add Transaction"}
+            </Button>
+
+            {isEditing && (
+              <Button
+                type="button"
+                variant="outline"
+                size="lg"
+                onClick={resetForm}
+              >
+                <X />
+                Cancel
+              </Button>
+            )}
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   )
 }
 
@@ -50,37 +119,113 @@ function TransactionList() {
     deleteTransaction,
   } = useContext(TransactionContext)
 
+  const orderedTransactions = [...transactions].reverse()
+
   return (
-    <ul>
-      {transactions.length === 0 ? (
-        <li>No transactions yet</li>
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-lg font-semibold">All Transactions</h2>
+        <span className="text-sm text-muted-foreground">
+          {transactions.length} {transactions.length === 1 ? "entry" : "entries"}
+        </span>
+      </div>
+
+      {orderedTransactions.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
+            No transactions yet. Add your first income or expense above.
+          </CardContent>
+        </Card>
       ) : (
-        transactions.map((transaction) => (
-          <li key={transaction.id}>
-            {transaction.title} - ₹{transaction.amount.toFixed(2)} - {transaction.type}
+        <div className="space-y-3">
+          {orderedTransactions.map((transaction) => {
+            const isIncome = transaction.type === "income"
+            const isBeingEdited = editingId === transaction.id
 
-            <button onClick={() =>
-              editingId === transaction.id
-                ? resetForm()
-                : startEdit(transaction)
-            }>
-              {editingId === transaction.id ? "Cancel" : "Edit"}
-            </button>
+            return (
+              <Card
+                key={transaction.id}
+                size="sm"
+                className={isBeingEdited ? "ring-2 ring-ring" : ""}
+              >
+                <CardContent className="flex items-center justify-between gap-4">
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-medium">{transaction.title}</p>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
+                          isIncome
+                            ? "bg-green-500/10 text-green-600 dark:text-green-400"
+                            : "bg-red-500/10 text-red-600 dark:text-red-400"
+                        }`}
+                      >
+                        {transaction.type}
+                      </span>
+                    </div>
+                  </div>
 
-            <button onClick={() => deleteTransaction(transaction.id)}>
-              Delete
-            </button>
-          </li>
-        ))
+                  <div className="flex shrink-0 items-center gap-3">
+                    <span
+                      className={`text-sm font-semibold sm:text-base ${
+                        isIncome
+                          ? "text-green-600 dark:text-green-400"
+                          : "text-red-600 dark:text-red-400"
+                      }`}
+                    >
+                      {isIncome ? "+" : "-"}₹{transaction.amount.toFixed(2)}
+                    </span>
+
+                    <div className="flex items-center gap-1">
+                      <Button
+                        type="button"
+                        variant={isBeingEdited ? "secondary" : "ghost"}
+                        size="icon-sm"
+                        title={isBeingEdited ? "Cancel edit" : "Edit transaction"}
+                        aria-label={isBeingEdited ? "Cancel edit" : "Edit transaction"}
+                        onClick={() =>
+                          isBeingEdited ? resetForm() : startEdit(transaction)
+                        }
+                      >
+                        {isBeingEdited ? <X /> : <Pencil />}
+                      </Button>
+
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon-sm"
+                        title="Delete transaction"
+                        aria-label="Delete transaction"
+                        onClick={() => deleteTransaction(transaction.id)}
+                      >
+                        <Trash2 />
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
+        </div>
       )}
-    </ul>
+    </div>
   )
 }
 
 function Transactions() {
   return (
-    <div>
-      <h1>Transactions</h1>
+    <div className="space-y-6 p-6">
+      <div>
+        <h1
+          className="text-3xl font-bold tracking-tight"
+          style={{ fontFamily: "'Poppins', sans-serif" }}
+        >
+          Transactions
+        </h1>
+        <p className="text-muted-foreground">
+          Add, edit, and manage all your income and expenses.
+        </p>
+      </div>
+
       <TransactionForm />
       <TransactionList />
     </div>
