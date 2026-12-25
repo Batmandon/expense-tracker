@@ -108,7 +108,7 @@ function Sidebar() {
             </aside>
 
             {/* Mobile Sidebar */}
-            <div className="flex items-center justify-between border-b p-2 md:hidden">
+            <div className="flex w-full items-center justify-between border-b p-2 md:hidden">
                 <Sheet open={open} onOpenChange={setOpen}>
                     <SheetTrigger className="rounded-md p-2 hover:bg-muted">
                         <Menu size={22} />

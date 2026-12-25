@@ -7,7 +7,7 @@ import Sidebar from "./components/Sidebar.jsx"
 function App() {
   return (
     <BrowserRouter>
-      <div className="flex min-h-screen bg-background">
+      <div className="flex min-h-screen flex-col bg-background md:flex-row">
 
         <Sidebar />
 
