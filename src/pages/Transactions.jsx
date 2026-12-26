@@ -22,6 +22,8 @@ function TransactionForm() {
     setAmount,
     type,
     setType,
+    date,
+    setDate,
     formError,
     setFormError,
     addTransaction,
@@ -50,21 +52,39 @@ function TransactionForm() {
 
       <CardContent>
         <form onSubmit={addTransaction} className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="tx-title" className="text-sm font-medium">
-              Title
-            </label>
-            <input
-              id="tx-title"
-              type="text"
-              placeholder="e.g. Groceries, Salary, Rent"
-              value={title}
-              onChange={(e) => {
-                setTitle(e.target.value)
-                if (formError) setFormError("")
-              }}
-              className={inputClassName}
-            />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <label htmlFor="tx-title" className="text-sm font-medium">
+                Title
+              </label>
+              <input
+                id="tx-title"
+                type="text"
+                placeholder="e.g. Groceries, Salary, Rent"
+                value={title}
+                onChange={(e) => {
+                  setTitle(e.target.value)
+                  if (formError) setFormError("")
+                }}
+                className={inputClassName}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="tx-date" className="text-sm font-medium">
+                Date
+              </label>
+              <input
+                id="tx-date"
+                type="date"
+                value={date}
+                onChange={(e) => {
+                  setDate(e.target.value)
+                  if (formError) setFormError("")
+                }}
+                className={inputClassName}
+              />
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -223,6 +243,11 @@ function TransactionList() {
                         {transaction.type}
                       </span>
                     </div>
+                    {transaction.date && (
+                      <p className="text-xs text-muted-foreground">
+                        {transaction.date}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex shrink-0 items-center gap-3">

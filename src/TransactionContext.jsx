@@ -2,6 +2,14 @@ import { createContext, useState, useEffect } from "react"
 
 export const TransactionContext = createContext()
 
+function getTodayDate() {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = String(now.getMonth() + 1).padStart(2, "0")
+  const day = String(now.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
 export function TransactionProvider({ children }) {
   const [editingId, setEditingId] = useState(null)
   const [transactions, setTransactions] = useState(() => {
@@ -20,6 +28,7 @@ export function TransactionProvider({ children }) {
   const [title, setTitle] = useState("")
   const [amount, setAmount] = useState("")
   const [type, setType] = useState("expense")
+  const [date, setDate] = useState(() => getTodayDate())
   const [formError, setFormError] = useState("")
 
   const income = transactions
@@ -35,6 +44,7 @@ export function TransactionProvider({ children }) {
     setTitle("")
     setAmount("")
     setType("expense")
+    setDate(getTodayDate())
     setFormError("")
   }
 
@@ -55,13 +65,17 @@ export function TransactionProvider({ children }) {
       setFormError("Please enter an amount greater than 0.")
       return
     }
+    if (!date) {
+      setFormError("Please select a date.")
+      return
+    }
 
     setFormError("")
 
     if (editingId !== null) {
       setTransactions(prev => prev.map(transaction =>
         transaction.id === editingId
-          ? { ...transaction, title: title.trim(), amount: Number(amount), type }
+          ? { ...transaction, title: title.trim(), amount: Number(amount), type, date }
           : transaction
       ))
     } else {
@@ -69,7 +83,8 @@ export function TransactionProvider({ children }) {
         id: Date.now(),
         title: title.trim(),
         amount: Number(amount),
-        type
+        type,
+        date
       }
       setTransactions(prev => [...prev, newTransaction])
     }
@@ -82,6 +97,7 @@ export function TransactionProvider({ children }) {
     setTitle(transaction.title)
     setAmount(transaction.amount.toString())
     setType(transaction.type)
+    setDate(transaction.date)
     setFormError("")
   }
 
@@ -103,6 +119,8 @@ export function TransactionProvider({ children }) {
         setAmount,
         type,
         setType,
+        date,
+        setDate,
         formError,
         setFormError,
         income,
