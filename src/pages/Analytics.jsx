@@ -86,7 +86,7 @@ function Analytics() {
 
   // Only keep transactions that have a date field
   const datedTransactions = useMemo(
-    () => transactions.filter((t) => Boolean(t.date)),
+    () => transactions.filter((transaction) => Boolean(transaction.date)),
     [transactions]
   )
 
@@ -97,8 +97,12 @@ function Analytics() {
 
   // Available years sorted newest first
   const availableYears = useMemo(() => {
-    const years = new Set(datedTransactions.map((t) => t.date.slice(0, 4)))
-    return Array.from(years).sort((a, b) => b.localeCompare(a))
+    const years = new Set(
+      datedTransactions.map((transaction) => transaction.date.slice(0, 4))
+    )
+    return Array.from(years).sort((firstYear, secondYear) =>
+      secondYear.localeCompare(firstYear)
+    )
   }, [datedTransactions])
 
   // Effective year stays synced with availableYears (no stale value)
@@ -111,10 +115,12 @@ function Analytics() {
     if (!activeYear) return []
     const months = new Set(
       datedTransactions
-        .filter((t) => t.date.startsWith(activeYear))
-        .map((t) => t.date.slice(0, 7))
+        .filter((transaction) => transaction.date.startsWith(activeYear))
+        .map((transaction) => transaction.date.slice(0, 7))
     )
-    return Array.from(months).sort((a, b) => b.localeCompare(a))
+    return Array.from(months).sort((firstMonth, secondMonth) =>
+      secondMonth.localeCompare(firstMonth)
+    )
   }, [datedTransactions, activeYear])
 
   const activeMonth = availableMonths.includes(selectedMonth)
@@ -126,10 +132,12 @@ function Analytics() {
     if (!activeYear) return []
     const weeks = new Set(
       datedTransactions
-        .filter((t) => t.date.startsWith(activeYear))
-        .map((t) => getWeekStart(t.date))
+        .filter((transaction) => transaction.date.startsWith(activeYear))
+        .map((transaction) => getWeekStart(transaction.date))
     )
-    return Array.from(weeks).sort((a, b) => b.localeCompare(a))
+    return Array.from(weeks).sort((firstWeek, secondWeek) =>
+      secondWeek.localeCompare(firstWeek)
+    )
   }, [datedTransactions, activeYear])
 
   const activeWeek = availableWeeks.includes(selectedWeek)
@@ -147,14 +155,18 @@ function Analytics() {
   const filteredTransactions = useMemo(() => {
     if (activeTab === "all") return datedTransactions
     if (activeTab === "year") {
-      return datedTransactions.filter((t) => t.date.startsWith(activeYear))
+      return datedTransactions.filter((transaction) =>
+        transaction.date.startsWith(activeYear)
+      )
     }
     if (activeTab === "month") {
-      return datedTransactions.filter((t) => t.date.startsWith(activeMonth))
+      return datedTransactions.filter((transaction) =>
+        transaction.date.startsWith(activeMonth)
+      )
     }
     if (activeTab === "week") {
       return datedTransactions.filter(
-        (t) => getWeekStart(t.date) === activeWeek
+        (transaction) => getWeekStart(transaction.date) === activeWeek
       )
     }
     return datedTransactions
@@ -162,12 +174,12 @@ function Analytics() {
 
   // Derived totals & savings rate (NaN-safe)
   const totalIncome = filteredTransactions
-    .filter((t) => t.type === "income")
-    .reduce((sum, t) => sum + t.amount, 0)
+    .filter((transaction) => transaction.type === "income")
+    .reduce((runningTotal, transaction) => runningTotal + transaction.amount, 0)
 
   const totalExpenses = filteredTransactions
-    .filter((t) => t.type === "expense")
-    .reduce((sum, t) => sum + t.amount, 0)
+    .filter((transaction) => transaction.type === "expense")
+    .reduce((runningTotal, transaction) => runningTotal + transaction.amount, 0)
 
   const netSavings = totalIncome - totalExpenses
   const savingsRate =
@@ -175,15 +187,23 @@ function Analytics() {
 
   // Derived highlights
   const biggestExpense = useMemo(() => {
-    const expenses = filteredTransactions.filter((t) => t.type === "expense")
+    const expenses = filteredTransactions.filter(
+      (transaction) => transaction.type === "expense"
+    )
     if (expenses.length === 0) return null
-    return expenses.reduce((max, t) => (t.amount > max.amount ? t : max))
+    return expenses.reduce((largestExpense, expense) =>
+      expense.amount > largestExpense.amount ? expense : largestExpense
+    )
   }, [filteredTransactions])
 
   const biggestIncome = useMemo(() => {
-    const incomes = filteredTransactions.filter((t) => t.type === "income")
+    const incomes = filteredTransactions.filter(
+      (transaction) => transaction.type === "income"
+    )
     if (incomes.length === 0) return null
-    return incomes.reduce((max, t) => (t.amount > max.amount ? t : max))
+    return incomes.reduce((largestIncome, income) =>
+      income.amount > largestIncome.amount ? income : largestIncome
+    )
   }, [filteredTransactions])
 
   const avgSpend = useMemo(() => {
@@ -200,7 +220,10 @@ function Analytics() {
     if (activeTab === "year") {
       return { value: totalExpenses / 12, label: "Per month (12 months)" }
     }
-    const activeMonths = new Set(filteredTransactions.map((t) => t.date.slice(0, 7))).size || 1
+    const activeMonths =
+      new Set(
+        filteredTransactions.map((transaction) => transaction.date.slice(0, 7))
+      ).size || 1
     return {
       value: totalExpenses / activeMonths,
       label: `Per month (${activeMonths} active ${activeMonths === 1 ? "month" : "months"})`,
@@ -258,7 +281,7 @@ function Analytics() {
             <div className="relative">
               <select
                 value={activeYear}
-                onChange={(e) => handleYearChange(e.target.value)}
+                onChange={(event) => handleYearChange(event.target.value)}
                 aria-label="Select year"
                 className={selectClassName}
               >
@@ -283,7 +306,7 @@ function Analytics() {
               <div className="relative">
                 <select
                   value={activeMonth}
-                  onChange={(e) => setSelectedMonth(e.target.value)}
+                  onChange={(event) => setSelectedMonth(event.target.value)}
                   aria-label="Select month"
                   className={selectClassName}
                 >
@@ -309,7 +332,7 @@ function Analytics() {
               <div className="relative">
                 <select
                   value={activeWeek}
-                  onChange={(e) => setSelectedWeek(e.target.value)}
+                  onChange={(event) => setSelectedWeek(event.target.value)}
                   aria-label="Select week"
                   className={selectClassName}
                 >
@@ -410,7 +433,7 @@ function Analytics() {
                     tick={{ fontSize: 12, fill: "currentColor" }}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v) => `₹${v}`}
+                    tickFormatter={(amount) => `₹${amount}`}
                     className="text-muted-foreground"
                   />
                   <Tooltip content={<CustomTooltip />} cursor={{ fill: "currentColor", opacity: 0.06 }} />
