@@ -406,11 +406,11 @@ function Analytics() {
         </CardHeader>
         <CardContent>
           {filteredTransactions.length === 0 ? (
-            <div className="flex h-[260px] items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-65 items-center justify-center text-sm text-muted-foreground">
               No transactions found for this period. Add one on the Transactions page.
             </div>
           ) : (
-            <div className="h-[320px] w-full">
+            <div className="h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={chartData}
