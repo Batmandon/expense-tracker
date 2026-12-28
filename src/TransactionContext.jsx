@@ -27,6 +27,7 @@ export function TransactionProvider({ children }) {
 
   const [title, setTitle] = useState("")
   const [amount, setAmount] = useState("")
+  const [category, setCategory] = useState("")
   const [type, setType] = useState("expense")
   const [date, setDate] = useState(() => getTodayDate())
   const [formError, setFormError] = useState("")
@@ -43,14 +44,18 @@ export function TransactionProvider({ children }) {
     setEditingId(null)
     setTitle("")
     setAmount("")
+    setCategory("")
     setType("expense")
     setDate(getTodayDate())
     setFormError("")
   }
 
-  function addTransaction(e) {
-    e.preventDefault()
-    const hasTitle = Boolean(title.trim())
+  function addTransaction(event) {
+    event.preventDefault()
+    const trimmedTitle = title.trim()
+    const trimmedCategory = category.trim()
+    const hasTitle = Boolean(trimmedTitle)
+    const hasCategory = Boolean(trimmedCategory)
     const hasValidAmount = amount !== "" && Number(amount) > 0
 
     if (!hasTitle && !hasValidAmount) {
@@ -65,6 +70,10 @@ export function TransactionProvider({ children }) {
       setFormError("Please enter an amount greater than 0.")
       return
     }
+    if (!hasCategory) {
+      setFormError("Please enter or select a category.")
+      return
+    }
     if (!date) {
       setFormError("Please select a date.")
       return
@@ -73,20 +82,33 @@ export function TransactionProvider({ children }) {
     setFormError("")
 
     if (editingId !== null) {
-      setTransactions(prev => prev.map(transaction =>
-        transaction.id === editingId
-          ? { ...transaction, title: title.trim(), amount: Number(amount), type, date }
-          : transaction
-      ))
+      setTransactions((previousTransactions) =>
+        previousTransactions.map((transaction) =>
+          transaction.id === editingId
+            ? {
+                ...transaction,
+                title: trimmedTitle,
+                amount: Number(amount),
+                category: trimmedCategory,
+                type,
+                date,
+              }
+            : transaction
+        )
+      )
     } else {
       const newTransaction = {
         id: Date.now(),
-        title: title.trim(),
+        title: trimmedTitle,
         amount: Number(amount),
+        category: trimmedCategory,
         type,
-        date
+        date,
       }
-      setTransactions(prev => [...prev, newTransaction])
+      setTransactions((previousTransactions) => [
+        ...previousTransactions,
+        newTransaction,
+      ])
     }
 
     resetForm()
@@ -96,6 +118,7 @@ export function TransactionProvider({ children }) {
     setEditingId(transaction.id)
     setTitle(transaction.title)
     setAmount(transaction.amount.toString())
+    setCategory(transaction.category)
     setType(transaction.type)
     setDate(transaction.date)
     setFormError("")
@@ -117,6 +140,8 @@ export function TransactionProvider({ children }) {
         setTitle,
         amount,
         setAmount,
+        category,
+        setCategory,
         type,
         setType,
         date,

@@ -94,7 +94,7 @@ function Dashboard() {
                                     <div>
                                         <p className="font-medium">{transaction.title}</p>
                                         <p className="text-xs capitalize text-muted-foreground">
-                                            {transaction.type}
+                                            {transaction.type} · {transaction.category}
                                         </p>
                                     </div>
                                     <span

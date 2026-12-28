@@ -10,6 +10,28 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 
+const CATEGORY_SUGGESTIONS = {
+  expense: [
+    "Food",
+    "Groceries",
+    "Rent",
+    "Bills",
+    "Shopping",
+    "Travel",
+    "Health",
+    "Entertainment",
+    "Other",
+  ],
+  income: [
+    "Salary",
+    "Business",
+    "Freelance",
+    "Investment",
+    "Gift",
+    "Other",
+  ],
+}
+
 const inputClassName =
   "h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
 
@@ -20,6 +42,8 @@ function TransactionForm() {
     setTitle,
     amount,
     setAmount,
+    category,
+    setCategory,
     type,
     setType,
     date,
@@ -31,6 +55,7 @@ function TransactionForm() {
   } = useContext(TransactionContext)
 
   const isEditing = editingId !== null
+  const categoryOptions = CATEGORY_SUGGESTIONS[type]
 
   const adjustAmount = (delta) => {
     const current = Number(amount) || 0
@@ -131,7 +156,7 @@ function TransactionForm() {
                 <select
                   id="tx-type"
                   value={type}
-                  onChange={(e) => setType(e.target.value)}
+                  onChange={(event) => setType(event.target.value)}
                   className={`${inputClassName} cursor-pointer appearance-none pr-10`}
                 >
                   <option value="expense" className="bg-background text-foreground">
@@ -147,6 +172,33 @@ function TransactionForm() {
                 />
               </div>
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="tx-category" className="text-sm font-medium">
+              Category
+            </label>
+            <input
+              id="tx-category"
+              type="text"
+              list="tx-category-options"
+              placeholder={
+                type === "income"
+                  ? "Pick or type a category (e.g. Salary, Freelance)"
+                  : "Pick or type a category (e.g. Food, Rent, Gym)"
+              }
+              value={category}
+              onChange={(event) => {
+                setCategory(event.target.value)
+                if (formError) setFormError("")
+              }}
+              className={inputClassName}
+            />
+            <datalist id="tx-category-options">
+              {categoryOptions.map((option) => (
+                <option key={option} value={option} />
+              ))}
+            </datalist>
           </div>
 
           {formError && (
@@ -241,6 +293,9 @@ function TransactionList() {
                         }`}
                       >
                         {transaction.type}
+                      </span>
+                      <span className="rounded-full border bg-muted/60 px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        {transaction.category}
                       </span>
                     </div>
                     {transaction.date && (
